@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finance Tools Dashboard</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    margin: 0;
+    background: #f0f2f5;
+    color: #1a1a2e;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: #1a1a2e;
+    color: #fff;
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .header-logo h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .header-logo p {
+    margin: 2px 0 0;
+    font-size: 12px;
+    opacity: 0.55;
+  }
+
+  .back-btn {
+    display: none;
+    align-items: center;
+    gap: 7px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+    margin-right: 4px;
+    flex-shrink: 0;
+  }
+
+  .back-btn:hover { background: rgba(255,255,255,0.22); }
+
+  .back-btn.visible { display: flex; }
+
+  .header-tool-name {
+    font-size: 16px;
+    font-weight: 700;
+    display: none;
+  }
+
+  .header-tool-name.visible { display: block; }
+
+  /* ── Pages ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── Home Page ── */
+  .home-wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 36px 24px 60px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #999;
+    margin: 0 0 14px;
+  }
+
+  .tool-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .tool-card {
+    background: #fff;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    padding: 22px 20px;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    position: relative;
+  }
+
+  .tool-card:hover {
+    border-color: #4f6ef7;
+    box-shadow: 0 4px 18px rgba(79,110,247,0.14);
+    transform: translateY(-2px);
+  }
+
+  .tool-card-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 13px;
+    font-size: 20px;
+  }
+
+  .tool-card-icon.blue  { background: #e8edff; }
+  .tool-card-icon.green { background: #e6f9f0; }
+  .tool-card-icon.purple{ background: #f3e8ff; }
+  .tool-card-icon.add   { background: #f0f2f5; border: 2px dashed #ccc; color: #aaa; font-size: 24px; }
+
+  .tool-card h2 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .tool-card p {
+    margin: 0;
+    font-size: 13px;
+    color: #666;
+    line-height: 1.5;
+  }
+
+  .tool-card .delete-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: none;
+    background: #fee2e2;
+    color: #c62828;
+    font-size: 14px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    transition: background 0.12s;
+  }
+
+  .tool-card .delete-btn:hover { background: #fca5a5; }
+  .tool-card:hover .delete-btn { display: flex; }
+
+  .add-card {
+    border: 2px dashed #d0d5e8;
+    background: #fafbff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 140px;
+    gap: 8px;
+    color: #888;
+  }
+
+  .add-card:hover {
+    border-color: #4f6ef7;
+    color: #4f6ef7;
+    background: #f0f3ff;
+    transform: translateY(-2px);
+  }
+
+  .add-card .plus { font-size: 28px; margin-bottom: 2px; }
+  .add-card span  { font-size: 13px; font-weight: 600; }
+
+  /* ── Tool Page ── */
+  .tool-page-wrap {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 32px 24px 60px;
+  }
+
+  /* Built-in tool UI */
+  .builtin-tool {
+    background: #fff;
+    border-radius: 14px;
+    padding: 32px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+  }
+
+  .builtin-tool h3 {
+    margin: 0 0 24px;
+    font-size: 18px;
+    font-weight: 700;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #eee;
+  }
+
+  .file-group { margin-bottom: 20px; }
+
+  .file-group label {
+    display: block;
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 8px;
+    color: #333;
+  }
+
+  .file-input-wrapper { position: relative; }
+
+  .file-input-wrapper input[type="file"] {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    z-index: 2;
+  }
+
+  .file-drop-zone {
+    border: 2px dashed #d0d5e8;
+    border-radius: 8px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #fafbff;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .file-drop-zone:hover,
+  .file-input-wrapper:focus-within .file-drop-zone {
+    border-color: #4f6ef7;
+    background: #f0f3ff;
+  }
+
+  .file-drop-zone .dz-icon { font-size: 20px; }
+
+  .file-drop-zone .dz-text { flex: 1; }
+
+  .file-drop-zone .dz-text strong {
+    display: block;
+    font-size: 13px;
+    color: #4f6ef7;
+    font-weight: 600;
+  }
+
+  .file-drop-zone .dz-text span { font-size: 12px; color: #999; }
+
+  .run-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 26px;
+    background: #4f6ef7;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background 0.15s, transform 0.1s;
+  }
+
+  .run-btn:hover { background: #3a58e0; transform: translateY(-1px); }
+  .run-btn:active { transform: translateY(0); }
+
+  .status-bar {
+    margin-top: 18px;
+    padding: 13px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    white-space: pre-line;
+    display: none;
+  }
+
+  .status-bar.info    { display: block; background: #e8edff; color: #2d47b5; }
+  .status-bar.success { display: block; background: #e6f9f0; color: #1b5e20; }
+  .status-bar.error   { display: block; background: #fff0f0; color: #c62828; }
+  .status-bar.loading { display: block; background: #fff8e1; color: #e65100; }
+
+  /* Custom tool iframe */
+  .custom-tool-frame {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    min-height: 600px;
+  }
+
+  /* ── Add Tool Modal ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: #fff;
+    border-radius: 16px;
+    padding: 32px;
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.22);
+  }
+
+  .modal h2 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .modal .subtitle {
+    margin: 0 0 24px;
+    font-size: 14px;
+    color: #777;
+  }
+
+  .modal label {
+    display: block;
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 6px;
+    color: #333;
+  }
+
+  .modal input[type="text"],
+  .modal textarea {
+    width: 100%;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+    margin-bottom: 18px;
+  }
+
+  .modal input[type="text"]:focus,
+  .modal textarea:focus { border-color: #4f6ef7; }
+
+  .modal textarea {
+    min-height: 200px;
+    resize: vertical;
+    font-family: "Courier New", monospace;
+    font-size: 12px;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 4px;
+  }
+
+  .btn-secondary {
+    padding: 10px 20px;
+    background: #f0f2f5;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #555;
+    transition: background 0.12s;
+  }
+
+  .btn-secondary:hover { background: #e4e7ed; }
+
+  .btn-primary {
+    padding: 10px 22px;
+    background: #4f6ef7;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #fff;
+    transition: background 0.12s;
+  }
+
+  .btn-primary:hover { background: #3a58e0; }
+
+  .modal-error {
+    font-size: 13px;
+    color: #c62828;
+    background: #fff0f0;
+    padding: 9px 12px;
+    border-radius: 7px;
+    margin-bottom: 14px;
+    display: none;
+  }
+
+  .modal-error.show { display: block; }
+
+</style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header>
+  <button class="back-btn" id="backBtn" onclick="goHome()">&#8592; Dashboard</button>
+  <div class="header-logo" onclick="goHome()" title="Back to dashboard">
+    <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+      <rect width="32" height="32" rx="8" fill="#4f6ef7"/>
+      <rect x="6" y="8" width="8" height="16" rx="2" fill="white" opacity="0.9"/>
+      <rect x="18" y="12" width="8" height="12" rx="2" fill="white" opacity="0.6"/>
+      <rect x="6" y="20" width="20" height="2" rx="1" fill="white" opacity="0.4"/>
+    </svg>
+    <div>
+      <h1>Finance Tools</h1>
+    </div>
+  </div>
+  <span class="header-tool-name" id="headerToolName"></span>
+</header>
+
+<!-- ══════════════════════════════════════════
+     HOME PAGE
+════════════════════════════════════════════ -->
+<div class="page active" id="page-home">
+  <div class="home-wrap">
+    <p class="section-label">Built-in Tools</p>
+    <div class="tool-grid" id="builtinGrid">
+
+      <div class="tool-card" onclick="openTool('splitter')">
+        <div class="tool-card-icon blue">📂</div>
+        <h2>Master Splitter</h2>
+        <p>Split a data CSV by client into individual Excel files, packaged as a ZIP.</p>
+      </div>
+
+      <div class="tool-card" onclick="openTool('reconciler')">
+        <div class="tool-card-icon green">🔍</div>
+        <h2>Invoice Reconciler</h2>
+        <p>Compare raw invoice data against a summary and export mismatched invoices.</p>
+      </div>
+
+      <div class="tool-card" onclick="openTool('carrier')">
+        <div class="tool-card-icon purple">📋</div>
+        <h2>Carrier Report Builder</h2>
+        <p>Fill in date, client, and broker filters to generate a ready-to-run carrier report SQL query.</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     TOOL PAGE
+════════════════════════════════════════════ -->
+<div class="page" id="page-tool">
+  <div class="tool-page-wrap">
+
+    <!-- Master Splitter -->
+    <div class="builtin-tool" id="tool-splitter" style="display:none">
+      <h3>📂 Master Splitter</h3>
+      <div class="file-group">
+        <label>Data Dump CSV</label>
+        <div class="file-input-wrapper">
+          <input type="file" id="s-dataFile" accept=".csv" onchange="showFilename(this,'s-dataLabel')">
+          <div class="file-drop-zone">
+            <span class="dz-icon">📄</span>
+            <div class="dz-text">
+              <strong id="s-dataLabel">Choose file or drag &amp; drop</strong>
+              <span>Accepts .csv</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="file-group">
+        <label>Broker Lookup <span style="font-weight:400;color:#888;">(optional)</span></label>
+        <div class="file-input-wrapper">
+          <input type="file" id="s-lookupFile" accept=".csv,.xlsx,.xls" onchange="showFilename(this,'s-lookupLabel')">
+          <div class="file-drop-zone">
+            <span class="dz-icon">📋</span>
+            <div class="dz-text">
+              <strong id="s-lookupLabel">Choose file or drag &amp; drop</strong>
+              <span>Accepts .csv, .xlsx, .xls</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="run-btn" id="s-runBtn" onclick="runSplitter()">⚡ Process &amp; Download ZIP</button>
+      <div class="status-bar" id="s-status"></div>
+    </div>
+
+    <!-- Invoice Reconciler -->
+    <div class="builtin-tool" id="tool-reconciler" style="display:none">
+      <h3>🔍 Invoice Reconciler</h3>
+      <div class="file-group">
+        <label>Raw Data CSV</label>
+        <div class="file-input-wrapper">
+          <input type="file" id="r-dataFile" accept=".csv" onchange="showFilename(this,'r-dataLabel')">
+          <div class="file-drop-zone">
+            <span class="dz-icon">📄</span>
+            <div class="dz-text">
+              <strong id="r-dataLabel">Choose file or drag &amp; drop</strong>
+              <span>Accepts .csv</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="file-group">
+        <label>Invoice Summary</label>
+        <div class="file-input-wrapper">
+          <input type="file" id="r-summaryFile" accept=".csv,.xlsx,.xls" onchange="showFilename(this,'r-summaryLabel')">
+          <div class="file-drop-zone">
+            <span class="dz-icon">🧾</span>
+            <div class="dz-text">
+              <strong id="r-summaryLabel">Choose file or drag &amp; drop</strong>
+              <span>Accepts .csv, .xlsx, .xls</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="run-btn" id="r-runBtn" onclick="runReconciler()">⚡ Compare &amp; Download</button>
+      <div class="status-bar" id="r-status"></div>
+    </div>
+
+    <!-- Custom tool iframe container -->
+    <div id="tool-custom" style="display:none">
+      <iframe id="customFrame" class="custom-tool-frame" sandbox="allow-scripts allow-downloads allow-forms allow-modals"></iframe>
+    </div>
+
+  </div>
+</div>
+
+<!-- External libs (loaded once, shared) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<!-- App JS (order matters: shared helpers + carrier content first, then features) -->
+<script>
+// Shared helpers used by multiple tools
+
+function setStatus(id, msg, type) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.className   = 'status-bar ' + type;
+}
+
+// ═══════════════════════════════════════════════
+// Shared CSV / XLSX helpers
+// ═══════════════════════════════════════════════
+function readCSV(file) {
+  return new Promise((resolve, reject) => {
+    Papa.parse(file, {
+      header: true, skipEmptyLines: true,
+      complete: r => resolve(r.data),
+      error:    e => reject(e)
+    });
+  });
+}
+
+function readLookup(file) {
+  if (file.name.toLowerCase().endsWith('.csv')) return readCSV(file);
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const wb = XLSX.read(e.target.result, { type: 'array' });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        resolve(XLSX.utils.sheet_to_json(ws, { defval: '' }));
+      } catch (err) { reject(err); }
+    };
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+const norm  = v => String(v ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+const clean = v => String(v ?? '').trim().replace(/\s+/g, ' ');
+const toNum = v => { const n = Number(String(v ?? '0').replace(/[$,]/g, '').trim()); return isNaN(n) ? 0 : n; };
+
+function normalizeKeys(row) {
+  const out = {};
+  Object.keys(row).forEach(k => { out[k.toLowerCase().replace(/[^a-z0-9]/g, '')] = row[k]; });
+  return out;
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ═══════════════════════════════════════════════
+// Workbook theme fix
+// ═══════════════════════════════════════════════
+// SheetJS (the library used for the .xlsx export) ships an older default
+// theme. That makes Excel fall back to a legacy color palette (olive/tan
+// accents) for anything that derives its look from the workbook theme,
+// like PivotTables and Tables, instead of the modern blue/gray "Office"
+// theme used by current Excel. This swaps in the modern theme XML so
+// exported files match what a normal Excel-saved file looks like.
+const MODERN_OFFICE_THEME_XML =
+'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+'<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Office">' +
+'<a:themeElements><a:clrScheme name="Office">' +
+'<a:dk1><a:sysClr val="windowText" lastClr="000000"/></a:dk1>' +
+'<a:lt1><a:sysClr val="window" lastClr="FFFFFF"/></a:lt1>' +
+'<a:dk2><a:srgbClr val="44546A"/></a:dk2>' +
+'<a:lt2><a:srgbClr val="E7E6E6"/></a:lt2>' +
+'<a:accent1><a:srgbClr val="4472C4"/></a:accent1>' +
+'<a:accent2><a:srgbClr val="ED7D31"/></a:accent2>' +
+'<a:accent3><a:srgbClr val="A5A5A5"/></a:accent3>' +
+'<a:accent4><a:srgbClr val="FFC000"/></a:accent4>' +
+'<a:accent5><a:srgbClr val="5B9BD5"/></a:accent5>' +
+'<a:accent6><a:srgbClr val="70AD47"/></a:accent6>' +
+'<a:hlink><a:srgbClr val="0563C1"/></a:hlink>' +
+'<a:folHlink><a:srgbClr val="954F72"/></a:folHlink>' +
+'</a:clrScheme>' +
+'<a:fontScheme name="Office">' +
+'<a:majorFont><a:latin typeface="Calibri Light" panose="020F0302020204030204"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont>' +
+'<a:minorFont><a:latin typeface="Calibri" panose="020F0502020204030204"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont>' +
+'</a:fontScheme>' +
+'<a:fmtScheme name="Office">' +
+'<a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst>' +
+'<a:lnStyleLst><a:ln w="6350"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="12700"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="19050"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst>' +
+'<a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst>' +
+'<a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst>' +
+'</a:fmtScheme>' +
+'</a:themeElements>' +
+'</a:theme>';
+
+async function modernizeWorkbookTheme(xlsxArrayBuffer) {
+  try {
+    const innerZip = await JSZip.loadAsync(xlsxArrayBuffer);
+    innerZip.file('xl/theme/theme1.xml', MODERN_OFFICE_THEME_XML);
+    return await innerZip.generateAsync({ type: 'uint8array' });
+  } catch (err) {
+    // If anything goes wrong, fall back to the original file rather than failing the export.
+    console.warn('Theme update skipped:', err);
+    return xlsxArrayBuffer;
+  }
+}
+
+// Appends a sortable timestamp to a filename so repeated runs in the same
+// session don't produce confusing "(1)", "(2)" duplicate downloads.
+function getTimestampedFilename(baseName, extension) {
+  const ts = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 16); // e.g. 2026-06-26-14-32
+  return `${baseName}_${ts}.${extension}`;
+}
+
+
+const CARRIER_BUILDER_HTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carrier Report Query Builder</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    margin: 0;
+    background: #f0f2f5;
+    color: #1a1a2e;
+    min-height: 100vh;
+  }
+
+  header {
+    background: #1a1a2e;
+    color: #fff;
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+
+  header h1 { margin: 0; font-size: 18px; font-weight: 700; }
+  header p  { margin: 2px 0 0; font-size: 12px; opacity: 0.55; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 28px 24px 60px;
+  }
+
+  @media (max-width: 800px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  /* ── Form Panel ── */
+  .form-panel {
+    background: #fff;
+    border-radius: 14px;
+    padding: 28px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    align-self: start;
+  }
+
+  .form-panel h2 {
+    margin: 0 0 22px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #444;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #eee;
+  }
+
+  .field-group { margin-bottom: 22px; }
+
+  .field-group label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 5px;
+    color: #222;
+  }
+
+  .field-group .badge {
+    font-size: 10px;
+    font-weight: 600;
+    background: #e8edff;
+    color: #4f6ef7;
+    padding: 2px 7px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .field-group .hint {
+    font-size: 12px;
+    color: #999;
+    margin: 4px 0 8px;
+    line-height: 1.4;
+  }
+
+  .date-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .date-row .date-wrap label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  input[type="date"],
+  input[type="text"],
+  textarea {
+    width: 100%;
+    border: 1.5px solid #ddd;
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    color: #1a1a2e;
+    background: #fafbff;
+  }
+
+  input[type="date"]:focus,
+  input[type="text"]:focus,
+  textarea:focus {
+    border-color: #4f6ef7;
+    box-shadow: 0 0 0 3px rgba(79,110,247,0.1);
+    background: #fff;
+  }
+
+  .field-error {
+    font-size: 12px;
+    color: #c62828;
+    margin-top: 5px;
+    display: none;
+  }
+
+  .field-error.show { display: block; }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 7px;
+    min-height: 24px;
+  }
+
+  .tag {
+    background: #e8edff;
+    color: #2d47b5;
+    border-radius: 5px;
+    padding: 3px 9px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: "Courier New", monospace;
+  }
+
+  .tag.broker { background: #e6f9f0; color: #1b5e20; }
+
+  .divider {
+    border: none;
+    border-top: 1px solid #eee;
+    margin: 22px 0;
+  }
+
+  .run-btn {
+    width: 100%;
+    padding: 13px;
+    background: #4f6ef7;
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .run-btn:hover { background: #3a58e0; transform: translateY(-1px); }
+  .run-btn:active { transform: translateY(0); }
+  .run-btn:disabled { background: #aab3d6; cursor: not-allowed; transform: none; }
+
+  .download-btn {
+    width: 100%;
+    padding: 11px;
+    background: #fff;
+    color: #4f6ef7;
+    border: 2px solid #4f6ef7;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: background 0.15s;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .download-btn:hover { background: #f0f3ff; }
+  .download-btn.visible { display: flex; }
+
+  /* ── Preview Panel ── */
+  .preview-panel {
+    background: #fff;
+    border-radius: 14px;
+    padding: 28px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    align-self: start;
+  }
+
+  .preview-panel h2 {
+    margin: 0 0 16px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #444;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .preview-panel h2 span {
+    font-size: 11px;
+    font-weight: 600;
+    background: #e6f9f0;
+    color: #1b5e20;
+    padding: 3px 8px;
+    border-radius: 20px;
+    text-transform: none;
+    letter-spacing: 0;
+    display: none;
+  }
+
+  .preview-panel h2 span.show { display: inline; }
+
+  .sql-preview {
+    background: #1e1e2e;
+    border-radius: 10px;
+    padding: 20px;
+    overflow-x: auto;
+    font-family: "Courier New", "Consolas", monospace;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: #cdd6f4;
+    white-space: pre;
+    min-height: 200px;
+    position: relative;
+  }
+
+  /* Syntax highlighting */
+  .kw   { color: #89b4fa; font-weight: bold; }
+  .fn   { color: #89dceb; }
+  .str  { color: #a6e3a1; }
+  .col  { color: #cba6f7; }
+  .hl   { color: #f9e2af; font-weight: bold; background: rgba(249,226,175,0.12); border-radius: 3px; padding: 0 2px; }
+  .dim  { color: #6c7086; }
+
+  .placeholder-msg {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6c7086;
+    font-family: inherit;
+    font-size: 13px;
+    text-align: center;
+    padding: 20px;
+    pointer-events: none;
+  }
+
+  .sync-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #2e7d32;
+    background: #e6f9f0;
+    border-radius: 20px;
+    padding: 4px 10px;
+    margin-bottom: 16px;
+  }
+
+  .sync-badge::before { content: "⟳"; font-size: 13px; }
+
+</style>
+</head>
+<body>
+
+<header>
+  <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+    <rect width="32" height="32" rx="8" fill="#4f6ef7"/>
+    <rect x="7" y="7" width="18" height="3" rx="1.5" fill="white" opacity="0.9"/>
+    <rect x="7" y="13" width="14" height="3" rx="1.5" fill="white" opacity="0.7"/>
+    <rect x="7" y="19" width="10" height="3" rx="1.5" fill="white" opacity="0.5"/>
+  </svg>
+  <div>
+    <h1>Carrier Report Query Builder</h1>
+    <p>Fill in the fields below — the query will be built automatically</p>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- ── LEFT: Form ── -->
+  <div class="form-panel">
+    <h2>Query Parameters</h2>
+
+    <div class="sync-badge">Both WHERE sets always stay in sync</div>
+
+    <!-- Date -->
+    <div class="field-group">
+      <label>📅 Bill Cycle Date</label>
+      <p class="hint">Enter a single date, or both dates for a range. Leave blank to return all dates.</p>
+      <div class="date-row">
+        <div class="date-wrap">
+          <label for="dateFrom">From</label>
+          <input type="date" id="dateFrom" oninput="buildQuery()">
+        </div>
+        <div class="date-wrap">
+          <label for="dateTo">To (optional)</label>
+          <input type="date" id="dateTo" oninput="buildQuery()">
+        </div>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- Client IDs -->
+    <div class="field-group">
+      <label>🏢 Client ID(s)</label>
+      <p class="hint">Enter one or more Client IDs separated by spaces or commas. Max 5 characters each. Leave blank to return all clients.</p>
+      <input type="text" id="clientInput" placeholder="e.g. AHSLL FMROP PASEE"
+             oninput="parseClients()" maxlength="200">
+      <div class="field-error" id="clientError"></div>
+      <div class="tag-row" id="clientTags"></div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- Broker IDs -->
+    <div class="field-group">
+      <label>🤝 Broker ID(s)</label>
+      <p class="hint">Enter one or more Broker IDs separated by spaces or commas. Leave blank to return all brokers.</p>
+      <input type="text" id="brokerInput" placeholder="e.g. BRK001 BRK002"
+             oninput="parseBrokers()">
+      <div class="field-error" id="brokerError"></div>
+      <div class="tag-row" id="brokerTags"></div>
+    </div>
+
+    <hr class="divider">
+
+    <button class="run-btn" id="buildBtn" onclick="buildQuery(true)">
+      ⚡ Build Query
+    </button>
+    <button class="download-btn" id="downloadBtn" onclick="downloadQuery()">
+      ⬇ Download as .txt
+    </button>
+  </div>
+
+  <!-- ── RIGHT: Preview ── -->
+  <div class="preview-panel">
+    <h2>
+      SQL Preview
+      <span id="readyBadge">Ready to download</span>
+    </h2>
+    <div class="sql-preview" id="sqlPreview">
+      <div class="placeholder-msg">Fill in the fields on the left and click<br><strong>Build Query</strong> to see your SQL here.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─── State ───────────────────────────────────────────
+let validClients = [];
+let validBrokers = [];
+let lastSQL      = '';
+
+// ─── Parse Client IDs ─────────────────────────────────
+function parseClients() {
+  const raw    = document.getElementById('clientInput').value;
+  const errEl  = document.getElementById('clientError');
+  const tagEl  = document.getElementById('clientTags');
+  const tokens = raw.split(/[\\s,]+/).map(s => s.trim().toUpperCase()).filter(Boolean);
+
+  const bad = tokens.filter(t => t.length > 5);
+  errEl.textContent = '';
+  errEl.classList.remove('show');
+
+  if (bad.length > 0) {
+    errEl.textContent = \`These IDs exceed 5 characters: \${bad.join(', ')}\`;
+    errEl.classList.add('show');
+  }
+
+  validClients = tokens.filter(t => t.length <= 5 && t.length > 0);
+
+  tagEl.innerHTML = validClients
+    .map(t => \`<span class="tag">\${t}</span>\`)
+    .join('');
+
+  buildQuery();
+}
+
+// ─── Parse Broker IDs ─────────────────────────────────
+function parseBrokers() {
+  const raw    = document.getElementById('brokerInput').value;
+  const tagEl  = document.getElementById('brokerTags');
+  const tokens = raw.split(/[\\s,]+/).map(s => s.trim()).filter(Boolean);
+
+  validBrokers = tokens;
+
+  tagEl.innerHTML = validBrokers
+    .map(t => \`<span class="tag broker">\${t}</span>\`)
+    .join('');
+
+  buildQuery();
+}
+
+// ─── Build WHERE conditions (returns null if blank) ────
+function buildDateCondition(prefix) {
+  const from = document.getElementById('dateFrom').value;
+  const to   = document.getElementById('dateTo').value;
+  if (!from) return null;
+  if (to && to !== from) {
+    return \`\${prefix}.billcycledate BETWEEN '\${from}' AND '\${to}'\`;
+  }
+  return \`\${prefix}.billcycledate = '\${from}'\`;
+}
+
+function buildListCondition(prefix, field, values) {
+  if (!values.length) return null;
+  if (values.length === 1) return \`\${prefix}.\${field} = '\${values[0]}'\`;
+  return \`\${prefix}.\${field} IN (\${values.map(v => \`'\${v}'\`).join(', ')})\`;
+}
+
+// ─── Assemble WHERE clause from active conditions only ─
+function assembleWhere(conditions) {
+  const active = conditions.filter(Boolean);
+  if (!active.length) return '';
+  return 'where ' + active.join('\\nAND ');
+}
+
+// ─── Main Query Builder ────────────────────────────────
+function buildQuery() {
+  // Collect conditions — null means "omit this filter"
+  const dateCond1   = buildDateCondition('billinghistorycoverage');
+  const clientCond1 = buildListCondition('billinghistorycoverage', 'clientid', validClients);
+  const brokerCond1 = buildListCondition('billinghistorycoverage', 'brokerid', validBrokers);
+
+  const dateCond2   = buildDateCondition('bhcs');
+  const clientCond2 = buildListCondition('bhcs', 'clientid', validClients);
+  const brokerCond2 = buildListCondition('bhcs', 'brokerid', validBrokers);
+
+  lastSQL = buildRawSQL(
+    dateCond1, clientCond1, brokerCond1,
+    dateCond2, clientCond2, brokerCond2
+  );
+
+  // Highlight whichever conditions are active
+  const activeConds = [dateCond1, clientCond1, brokerCond1].filter(Boolean);
+  document.getElementById('sqlPreview').innerHTML = highlight(lastSQL, activeConds);
+
+  const hasAny = dateCond1 || clientCond1 || brokerCond1;
+  document.getElementById('readyBadge').classList.toggle('show', !!hasAny);
+  document.getElementById('downloadBtn').classList.add('visible');
+}
+
+// ─── Raw SQL (plain text for download) ────────────────
+function buildRawSQL(d1, c1, b1, d2, c2, b2) {
+  // Build WHERE blocks — only include conditions that are non-null
+  const where1 = assembleWhere([d1, c1, b1]);
+
+  // Second block always needs bhcs.productid = 'XX'
+  const bhcsConds = [d2, c2, b2, \`bhcs.productid = 'XX'\`];
+  const where2    = assembleWhere(bhcsConds);
+
+  return \`select
+billinghistorycoverage.billcycledate,
+billinghistorycoverage.billingsummaryid as invoice,
+employee.certificatenumber,
+employee.firstname,
+employee.lastname,
+billinghistorycoverage.benefitplan as MedicalBenefitPlan,
+billinghistorycoverage.coveragelevel,
+claimnbillingstatusappemp.description as MemberStatus,
+billinghistorycoverage.blkofbusid,
+billinghistorycoverage.clientid,
+client.clientname,
+billinghistorycoverage.locationname,
+cl.description,
+billinghistorycoverage.tier,
+billinghistorycoverage.brokerid,
+bd.brokername,
+(case when billinghistorycoverage.productid='1' then 'Medical'
+      when billinghistorycoverage.productid='2' then 'Dental'
+      when billinghistorycoverage.productid='3' then 'RX'
+      when billinghistorycoverage.productid='4' then 'Vision'
+      else billinghistorycoverage.productid end) as product,
+billinghistorycoverage.ratedescription as ratefeedescription,
+billinghistorycoverage.adjustmentapplied as AdjustmentFlag,
+billinghistorycoverage.coveragefromdate as CoverageMonth,
+(billinghistorycoverage.netbilledemployeepremium + billinghistorycoverage.netbilleddependentpremium
+   + billinghistorycoverage.netbilledchildpremium + billinghistorycoverage.netbilledemployeefees
+   + billinghistorycoverage.netbilleddependentfees + billinghistorycoverage.netbilledchildfees
+   + billinghistorycoverage.netbilledemployeecommission + billinghistorycoverage.netbilleddependentcommission
+   + billinghistorycoverage.netbilledchildcommission) as premiumfeeamount,
+(case billinghistorycoverage.fundtype
+      when 'S' then 'UNIT PRICING'
+      when 'M' then 'WARNING: COBRA'
+      when 'A' then 'AGG PREM'
+      when 'P' then 'SPEC PREM'
+      when 'F' then 'FEE'
+      else 'PREM' end) as ratefeecategory
+FROM
+billinghistorycoverage
+left join employee on cast(billinghistorycoverage.certificatenumber as integer) = employee.employeeid
+left join coveragesummary on employee.employeeid = coveragesummary.employeeid
+   and coveragesummary.eligbegindate <= billinghistorycoverage.coveragefromdate
+   and (coveragesummary.eligenddate >= billinghistorycoverage.coveragefromdate or coveragesummary.eligenddate is null)
+   and coveragesummary.depsequencenumber = 0
+left join claimnbillingstatusappemp on billinghistorycoverage.employeestatus = claimnbillingstatusappemp.statuscode
+left join client on client.clientid = billinghistorycoverage.clientid
+   and client.blkofbusid = billinghistorycoverage.blkofbusid
+left join clientlocation cl on billinghistorycoverage.blkofbusid = cl.blkofbusid
+   and billinghistorycoverage.clientid = cl.clientid
+   and billinghistorycoverage.locationname = cl.locationname
+left join brokerdemographic bd on lower(billinghistorycoverage.brokerid) = lower(bd.code)
+\${where1}
+UNION ALL
+(select
+bhcs.billcycledate,
+bhcs.billingsummaryid as invoice,
+bhcs.certificatenumber,
+'N/A' as firstname,
+'N/A' as lastname,
+'N/A' as MedicalBenefitPlan,
+'N/A' as coveragelevel,
+'N/A' as MemberStatus,
+bhcs.blkofbusid,
+bhcs.clientid,
+client.clientname,
+bhcs.locationname,
+cl.description,
+bhcs.tier,
+bhcs.brokerid,
+bd.brokername,
+'N/A' as product,
+bhcs.feedescription as ratefeedescription,
+bhcs.adjustmentapplied as AdjustmentFlag,
+bhcs.coveragefromdate as CoverageMonth,
+(bhcs.netbilledemployeepremium + bhcs.netbilleddependentpremium
+   + bhcs.netbilledchildpremium + bhcs.netbilledemployeefees
+   + bhcs.netbilleddependentfees + bhcs.netbilledchildfees
+   + bhcs.netbilledemployeecommission + bhcs.netbilleddependentcommission
+   + bhcs.netbilledchildcommission) as premiumfeeamount,
+'MISC FEE' as ratefeecategory
+from billinghistorycoveragesumm bhcs
+inner join client on bhcs.blkofbusid = client.blkofbusid
+   and bhcs.clientid = client.clientid
+left join clientlocation cl on bhcs.blkofbusid = cl.blkofbusid
+   and bhcs.clientid = cl.clientid
+   and bhcs.locationname = cl.locationname
+left join brokerdemographic bd on lower(bhcs.brokerid) = lower(bd.code)
+\${where2})
+order by brokerid, blkofbusid, clientid, locationname,
+billcycledate, product, coveragelevel\`;
+}
+
+// ─── Syntax Highlighting ───────────────────────────────
+function esc(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function highlight(sql, activeConds) {
+  const keywords = /\\b(select|from|left|inner|join|on|where|and|union|all|order|by|as|case|when|then|else|end|cast|integer|lower|null|is|not|or)\\b/gi;
+  const strings  = /'[^']*'/g;
+
+  let out = esc(sql);
+
+  // Highlight the filled-in WHERE conditions
+  activeConds.forEach(cond => {
+    const h = esc(cond);
+    out = out.split(h).join(\`<span class="hl">\${h}</span>\`);
+  });
+
+  // SQL keywords
+  out = out.replace(keywords, m => \`<span class="kw">\${m.toUpperCase()}</span>\`);
+
+  // Strings
+  out = out.replace(strings, m => \`<span class="str">\${m}</span>\`);
+
+  return out;
+}
+
+// ─── Download ─────────────────────────────────────────
+function downloadQuery() {
+  if (!lastSQL) return;
+
+  const dateFrom  = document.getElementById('dateFrom').value  || 'nodate';
+  const dateTo    = document.getElementById('dateTo').value;
+  const datePart  = dateTo && dateTo !== dateFrom ? \`\${dateFrom}_to_\${dateTo}\` : dateFrom;
+  const clientStr = validClients.join('-') || 'noclients';
+  const filename  = \`CarrierReport_\${datePart}_\${clientStr}.txt\`;
+
+  const blob = new Blob([lastSQL], { type: 'text/plain' });
+  const a    = document.createElement('a');
+  a.href     = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+<\/script>
+</body>
+</html>
+`;
+
+
+// ═══════════════════════════════════════════════
+// Navigation
+// ═══════════════════════════════════════════════
+let currentFrameURL = null;
+
+function openTool(id) {
+  document.getElementById('page-home').classList.remove('active');
+  document.getElementById('page-tool').classList.add('active');
+  document.getElementById('backBtn').classList.add('visible');
+
+  document.getElementById('tool-splitter').style.display   = 'none';
+  document.getElementById('tool-reconciler').style.display = 'none';
+  document.getElementById('tool-custom').style.display     = 'none';
+
+  const builtinNames = {
+    splitter:   '📂 Master Splitter',
+    reconciler: '🔍 Invoice Reconciler',
+    carrier:    '📋 Carrier Report Builder'
+  };
+
+  if (id === 'splitter' || id === 'reconciler') {
+    document.getElementById('tool-' + id).style.display = 'block';
+    document.getElementById('headerToolName').textContent = builtinNames[id];
+  } else if (id === 'carrier') {
+    document.getElementById('headerToolName').textContent = builtinNames.carrier;
+    document.getElementById('tool-custom').style.display = 'block';
+
+    if (currentFrameURL) URL.revokeObjectURL(currentFrameURL);
+    // Carrier Report Builder is preloaded as a JS variable (carrier-content.js)
+    // instead of fetched — this keeps it in its own file for editing, but still
+    // works when the page is opened by double-clicking it (no local server needed).
+    const blob = new Blob([CARRIER_BUILDER_HTML], { type: 'text/html' });
+    currentFrameURL = URL.createObjectURL(blob);
+    document.getElementById('customFrame').src = currentFrameURL;
+  } else {
+    // Unknown tool id — just go home instead of erroring.
+    return goHome();
+  }
+
+  document.getElementById('headerToolName').classList.add('visible');
+  window.scrollTo(0, 0);
+}
+
+function goHome() {
+  document.getElementById('page-tool').classList.remove('active');
+  document.getElementById('page-home').classList.add('active');
+  document.getElementById('backBtn').classList.remove('visible');
+  document.getElementById('headerToolName').classList.remove('visible');
+  document.getElementById('headerToolName').textContent = '';
+  document.getElementById('customFrame').src = 'about:blank';
+  if (currentFrameURL) { URL.revokeObjectURL(currentFrameURL); currentFrameURL = null; }
+  window.scrollTo(0, 0);
+}
+
+// ═══════════════════════════════════════════════
+// File input helpers
+// ═══════════════════════════════════════════════
+function showFilename(input, labelId) {
+  const label = document.getElementById(labelId);
+  if (input.files && input.files[0]) {
+    label.textContent  = input.files[0].name;
+    label.style.color  = '#2e7d32';
+  } else {
+    label.textContent  = 'Choose file or drag & drop';
+    label.style.color  = '';
+  }
+}
+
+
+async function runSplitter() {
+  const dataFile   = document.getElementById('s-dataFile').files[0];
+  const lookupFile = document.getElementById('s-lookupFile').files[0];
+  const runBtn     = document.getElementById('s-runBtn');
+
+  if (!dataFile) {
+    setStatus('s-status', 'Please select a Data Dump CSV before processing.', 'error');
+    return;
+  }
+
+  runBtn.disabled = true;
+  try {
+    setStatus('s-status', 'Loading files…', 'loading');
+
+    const data   = await readCSV(dataFile);
+    const lookup = lookupFile ? await readLookup(lookupFile) : [];
+
+    const brokerMap = {};
+    lookup.forEach(r => { brokerMap[norm(r.Brokerid)] = clean(r['Master Category']); });
+
+    const clients = {};
+
+    data.forEach(row => {
+      const fee = Number(String(row.premiumfeeamount || '0').replace(/[$,]/g, '').trim());
+      if (fee === 0) return;
+
+      row.premiumfeeamount = fee;
+      row.Lives = fee > 0 ? 1 : fee < 0 ? -1 : 0;
+      row['Master Category'] = brokerMap[norm(row.brokerid)] || 'No Match';
+
+      const clientId = clean(row.clientid);
+      if (!clientId) return;
+
+      const clientNameShort = clean(row.clientname).slice(0, 15).trim();
+      const fileKey = (clientNameShort ? clientId + '-' + clientNameShort : clientId)
+        .replace(/[\\/:*?"<>|]/g, '-');
+
+      if (!clients[fileKey]) clients[fileKey] = [];
+      clients[fileKey].push(row);
+    });
+
+    const zip = new JSZip();
+
+    for (const client of Object.keys(clients)) {
+      const rows = clients[client];
+      if (!rows.length) continue;
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+
+      ws['!cols'] = Object.keys(rows[0]).map(key => {
+        let maxLen = key.length;
+        for (const r of rows) {
+          const len = String(r[key] ?? '').length;
+          if (len > maxLen) maxLen = len;
+        }
+        return { wch: Math.min(50, maxLen + 2) };
+      });
+
+      const range = XLSX.utils.decode_range(ws['!ref']);
+      for (let R = 1; R <= range.e.r; R++) {
+        for (let C = range.s.c; C <= range.e.c; C++) {
+          const header = ws[XLSX.utils.encode_cell({ r: 0, c: C })]?.v;
+          const addr   = XLSX.utils.encode_cell({ r: R, c: C });
+          if (!ws[addr]) continue;
+          if (header === 'premiumfeeamount') { ws[addr].t = 'n'; ws[addr].z = '_($* #,##0.00_);_($* (#,##0.00);_($* "-"??_);_(@_)'; }
+          if (header === 'Lives')            { ws[addr].t = 'n'; ws[addr].z = '0'; }
+        }
+      }
+
+      const wb = XLSX.utils.book_new();
+      wb.Props = { Title: 'Client Data', Author: 'Client Splitter' };
+      XLSX.utils.book_append_sheet(wb, ws, 'Data');
+      const rawXlsx = XLSX.write(wb, { bookType: 'xlsx', type: 'array', cellStyles: true });
+      const themedXlsx = await modernizeWorkbookTheme(rawXlsx);
+      zip.file(client + '.xlsx', themedXlsx);
+    }
+
+    setStatus('s-status', 'Building ZIP…', 'loading');
+    const blob = await zip.generateAsync({ type: 'blob' });
+    const url  = URL.createObjectURL(blob);
+
+    try {
+      const a    = document.createElement('a');
+      a.href     = url;
+      a.download = getTimestampedFilename('ClientFiles', 'zip');
+      a.click();
+    } finally {
+      // Delay revoke slightly so the browser has time to actually start the download
+      // before the blob URL is invalidated.
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
+    const count = Object.keys(clients).length;
+    setStatus('s-status', `✅ Done! Created ${count} client file${count !== 1 ? 's' : ''} in ClientFiles.zip`, 'success');
+
+  } catch (err) {
+    console.error('Splitter error:', err);
+    setStatus('s-status', `❌ Error: ${err.message || 'Something went wrong while processing the files.'}`, 'error');
+  } finally {
+    runBtn.disabled = false;
+  }
+}
+
+
+const normInv = v => String(v ?? '').trim().toLowerCase();
+
+async function runReconciler() {
+  const dataFile    = document.getElementById('r-dataFile').files[0];
+  const summaryFile = document.getElementById('r-summaryFile').files[0];
+  const runBtn      = document.getElementById('r-runBtn');
+
+  if (!dataFile || !summaryFile) {
+    setStatus('r-status', 'Please select both files before processing.', 'error');
+    return;
+  }
+
+  runBtn.disabled = true;
+  try {
+    setStatus('r-status', 'Loading files…', 'loading');
+
+    let rawRows     = (await readCSV(dataFile)).map(normalizeKeys);
+    let summaryRows = (await readLookup(summaryFile)).map(normalizeKeys);
+
+    const rawTotals = {}, rawByInvoice = {};
+
+    rawRows.forEach(r => {
+      const key = normInv(r.invoice || r.invoicenumber);
+      if (!key) return;
+      const amt = toNum(r.premiumfeeamount || r.amount);
+      rawTotals[key] = (rawTotals[key] || 0) + amt;
+      if (!rawByInvoice[key]) rawByInvoice[key] = [];
+      rawByInvoice[key].push(r);
+    });
+
+    const summaryTotals = {};
+    summaryRows.forEach(r => {
+      const key = normInv(r.textcontrol || r.invoice);
+      if (!key) return;
+      const amt = toNum(r.currencycontrol1 || r.amount);
+      summaryTotals[key] = (summaryTotals[key] || 0) + amt;
+    });
+
+    // Filter out zero-dollar invoice IDs before comparing — they're not real invoices.
+    const zeroKeys = Object.keys(rawTotals).filter(k => rawTotals[k] === 0);
+    zeroKeys.forEach(k => { delete rawTotals[k]; delete rawByInvoice[k]; });
+    const zeroCount = zeroKeys.length;
+    const zeroNote  = zeroCount > 0
+      ? ` (${zeroCount} zero-dollar invoice ID${zeroCount !== 1 ? 's' : ''} skipped)`
+      : '';
+
+    const mismatchKeys = Object.keys(rawTotals).filter(k =>
+      !(k in summaryTotals) || Math.abs(rawTotals[k] - summaryTotals[k]) > 0.01
+    );
+
+    if (mismatchKeys.length === 0) {
+      setStatus('r-status', `✅ All raw invoices matched the summary — no mismatches found!${zeroNote}`, 'success');
+      return;
+    }
+
+    const rawRowsOut = [];
+    mismatchKeys.forEach(k => (rawByInvoice[k] || []).forEach(r => rawRowsOut.push(r)));
+
+    const csv = Papa.unparse(rawRowsOut);
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+
+    try {
+      const a    = document.createElement('a');
+      a.href     = url;
+      a.download = getTimestampedFilename('Invoice_Raw_Mismatches', 'csv');
+      a.click();
+    } finally {
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
+    setStatus('r-status',
+      `⚠️ Exported ${mismatchKeys.length} mismatched invoice${mismatchKeys.length !== 1 ? 's' : ''}${zeroNote}.\nSaved to Invoice_Raw_Mismatches.csv`,
+      'info'
+    );
+
+  } catch (err) {
+    console.error('Reconciler error:', err);
+    setStatus('r-status', `❌ Error: ${err.message || 'Something went wrong while processing the files.'}`, 'error');
+  } finally {
+    runBtn.disabled = false;
+  }
+}
+
+</script>
+
+</body>
+</html>
